@@ -1,0 +1,47 @@
+
+# NEXUS SaaS Platform - GitLab CI/CD
+
+image: node:24
+
+stages:
+  - install
+  - validate
+  - build
+
+variables:
+  npm_config_cache: "$CI_PROJECT_DIR/.npm"
+
+cache:
+  key:
+    files:
+      - frontend/package-lock.json
+  paths:
+    - .npm/
+
+# Stage 1: Install frontend dependencies
+frontend_install:
+  stage: install
+  script:
+    - cd frontend
+    - npm ci --cache ../.npm --prefer-offline
+
+# Stage 2: Validate frontend code
+frontend_lint:
+  stage: validate
+  script:
+    - cd frontend
+    - npm ci --cache ../.npm --prefer-offline
+    - npm run lint
+
+# Stage 3: Build frontend for production
+frontend_build:
+  stage: build
+  script:
+    - cd frontend
+    - npm ci --cache ../.npm --prefer-offline
+    - npm run build
+  artifacts:
+    name: "nexus-frontend-build"
+    paths:
+      - frontend/dist/
+    expire_in: 7 days
