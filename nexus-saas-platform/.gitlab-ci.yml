@@ -1,6 +1,4 @@
 
-# NEXUS SaaS Platform - GitLab CI/CD
-
 image: node:24
 
 stages:
@@ -12,20 +10,18 @@ variables:
   npm_config_cache: "$CI_PROJECT_DIR/.npm"
 
 cache:
-  key:
-    files:
-      - frontend/package-lock.json
+  key: nexus-node-cache
   paths:
     - .npm/
 
-# Stage 1: Install frontend dependencies
+# FRONTEND
+
 frontend_install:
   stage: install
   script:
     - cd frontend
     - npm ci --cache ../.npm --prefer-offline
 
-# Stage 2: Validate frontend code
 frontend_lint:
   stage: validate
   script:
@@ -33,7 +29,6 @@ frontend_lint:
     - npm ci --cache ../.npm --prefer-offline
     - npm run lint
 
-# Stage 3: Build frontend for production
 frontend_build:
   stage: build
   script:
@@ -41,7 +36,30 @@ frontend_build:
     - npm ci --cache ../.npm --prefer-offline
     - npm run build
   artifacts:
-    name: "nexus-frontend-build"
     paths:
       - frontend/dist/
     expire_in: 7 days
+
+# BACKEND
+
+backend_install:
+  stage: install
+  script:
+    - cd backend
+    - npm ci --cache ../.npm --prefer-offline
+
+backend_validate:
+  stage: validate
+  script:
+    - cd backend
+    - npm ci --cache ../.npm --prefer-offline
+    - node --check server.js
+
+backend_build:
+  stage: build
+  script:
+    - cd backend
+    - npm ci --cache ../.npm --prefer-offline
+    - npm start
+  timeout: 30 seconds
+  allow_failure: true
